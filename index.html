@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eye Test Report</title>
+<style>
+  :root { --line:#222; --gray:#d8d6d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e9e9; color:#111; font-family:Arial, Helvetica, sans-serif; }
+  .toolbar {
+    position:sticky; top:0; z-index:5; display:flex; justify-content:center; gap:12px;
+    padding:12px; background:#222; box-shadow:0 2px 8px #0002;
+  }
+  .toolbar button {
+    border:0; border-radius:5px; padding:10px 18px; font-size:15px; font-weight:700;
+    cursor:pointer; background:#fff; color:#111;
+  }
+  .toolbar button.primary { background:#1673d1; color:white; }
+  .sheet {
+    width:210mm; min-height:297mm; margin:18px auto; padding:30.8mm 5.2mm 18mm;
+    background:white; box-shadow:0 2px 14px #0002; overflow:hidden;
+  }
+  input, textarea {
+    font:inherit; color:#111; border:0; outline:0; background:transparent;
+    min-width:0; width:100%; padding:2px 3px; border-radius:0;
+  }
+  input:focus, textarea:focus { background:#eef6ff; box-shadow:inset 0 0 0 1px #78aee8; }
+  input::placeholder, textarea::placeholder { color:#111; opacity:1; }
+  .header {
+    height:11.6mm; border:1px solid var(--line); display:grid;
+    grid-template-columns: 2.35fr .94fr .63fr .56fr 1.68fr; align-items:stretch;
+    font-size:14px; font-weight:700;
+  }
+  .header .cell { display:flex; align-items:center; gap:5px; padding:0 7px; white-space:nowrap; }
+  .header .cell + .cell { border-left:1px solid var(--line); }
+  .header label { flex:0 0 auto; }
+  .header input { font-weight:700; font-size:14px; }
+  .main {
+    display:grid; grid-template-columns:34.8% 1fr; min-height:172mm; margin-top:6.8mm;
+  }
+  .left { border-right:1px solid var(--line); padding:0 12px 0 4px; position:relative; }
+  .right { padding:30px 0 0 10.5%; }
+  .ar-block { font-size:14px; font-weight:700; line-height:1.55; }
+  .ar-row { display:grid; grid-template-columns:75px 1fr 1fr; align-items:center; margin:0 0 1px; }
+  .ar-row input { height:21px; border-bottom:1px solid transparent; }
+  .ar-spacer { height:22px; }
+  .exam-title { display:grid; grid-template-columns:1fr 1fr; font-size:14px; font-weight:700; margin-top:44px; }
+  .exam-grid { display:grid; grid-template-columns:25px 1fr 25px 1fr; width:132px; margin:8px 0 0 53px; }
+  .exam-grid span { min-height:21px; padding:2px 7px; font-weight:700; font-size:14px; }
+  .exam-grid .left-col { border-left:1px solid #555; }
+  .exam-grid .right-col { border-left:1px solid #555; border-right:1px solid #555; }
+  .exam-grid input { border-bottom:1px solid transparent; height:21px; }
+  .bp { margin-top:25px; font-size:14px; font-weight:700; line-height:1.9; }
+  .bp-line { display:flex; align-items:center; gap:5px; }
+  .bp-line input { width:85px; border-bottom:1px solid #777; }
+  .od-os { display:grid; grid-template-columns:1fr 1fr; font-weight:700; font-size:14px; margin-top:22px; }
+  .od-os input { width:75px; }
+  .under-table { width:135px; height:1px; background:#555; margin:3px 0 0 2px; position:relative; }
+  .under-table:after { content:""; position:absolute; left:50%; top:0; height:20px; border-left:1px solid #555; }
+  .spt { margin-top:38px; display:flex; align-items:center; gap:12px; font-size:14px; font-weight:700; }
+  .spt-inputs { display:flex; flex-direction:column; gap:4px; }
+  .spt-inputs input { width:50px; height:20px; border-bottom:1px solid #777; }
+  .comments textarea {
+    height:75px; resize:vertical; font-size:14px; font-weight:700; line-height:1.5;
+    padding:0; 
+  }
+  .tables { display:grid; grid-template-columns:1fr 1fr; gap:5mm; margin:6.5mm 3.2mm 0; }
+  .eye-table { border:1px solid var(--line); }
+  .eye-title { height:8mm; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; }
+  .columns { display:grid; grid-template-columns:1fr 1fr 1fr .95fr; }
+  .columns div {
+    min-height:8mm; display:flex; align-items:center; justify-content:center; text-align:center;
+    background:var(--gray); border-top:1px solid var(--line); border-right:1px solid var(--line);
+    font-size:15px; font-weight:700;
+  }
+  .columns div:last-child { border-right:0; font-size:10px; line-height:1.05; }
+  .values { display:grid; grid-template-columns:1fr 1fr 1fr .95fr; }
+  .values input { height:7.5mm; border-top:1px solid var(--line); border-right:1px solid var(--line); text-align:center; }
+  .values input:last-child { border-right:0; }
+  .near { height:9mm; border-top:1px solid var(--line); display:flex; align-items:center; gap:5px; padding:0 9px; font-size:15px; font-weight:700; }
+  .near input { font-weight:400; }
+
+  .history-panel { width:210mm; margin:12px auto 0; padding:12px 14px; background:#fff; border:1px solid #bbb; box-shadow:0 2px 8px #0001; }
+  .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  .history-heading strong { font-size:15px; }
+  .history-heading span { color:#666; font-size:12px; }
+  .date-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+  .date-button, .viewer button { border:1px solid #777; background:#fff; padding:8px 12px; border-radius:4px; cursor:pointer; font-weight:600; }
+  .date-button:hover, .viewer button:hover { background:#eef6ff; }
+  .empty-history { color:#777; font-size:13px; }
+  .viewer { display:none; position:fixed; inset:0; z-index:20; background:#0009; padding:18px; overflow:auto; }
+  .viewer.open { display:block; }
+  .viewer-box { max-width:1100px; margin:0 auto; background:#f0f0f0; padding:14px; border-radius:8px; }
+  .viewer-top, .viewer-actions, .slide-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .viewer-top { margin-bottom:10px; font-size:16px; }
+  .viewer-top button { font-size:18px; padding:5px 12px; }
+  .viewer-actions { justify-content:center; margin-bottom:8px; }
+  .viewer button.primary { background:#1673d1; color:#fff; border-color:#1673d1; }
+  .viewer button.danger { color:#a40000; }
+  .viewer button:disabled { opacity:.35; cursor:not-allowed; }
+  .slide-status { text-align:center; font-weight:700; padding:8px; }
+  .slide-stage { overflow:auto; display:flex; justify-content:center; padding:8px; }
+  .slide-stage .sheet { margin:0; flex:0 0 auto; }
+  .slide-nav { justify-content:center; padding:10px; }
+  #printArea { display:none; }
+  .print-value {
+    display:block; width:100%; min-width:0; min-height:1em;
+    padding:2px 3px; color:#111; font:inherit; white-space:pre-wrap;
+    overflow-wrap:anywhere; background:transparent;
+  }
+  .print-textarea { min-height:75px; padding:0; line-height:1.5; }
+  .bp-line .print-value { width:85px; }
+  .spt-inputs .print-value { width:50px; height:20px; }
+  .od-os .print-value { width:75px; display:inline-block; }
+  .values .print-value {
+    height:7.5mm; padding:2px 3px; text-align:center;
+    border-top:1px solid var(--line); border-right:1px solid var(--line);
+  }
+  .values .print-value:last-child { border-right:0; }
+  .near .print-value { flex:1; }
+  @media print {
+    body.printing-saved > *:not(#printArea) { display:none !important; }
+    body.printing-saved #printArea { display:block !important; }
+    #printArea .sheet { display:block !important; margin:0; box-shadow:none; page-break-after:always; break-after:page; }
+    #printArea .sheet:last-child { page-break-after:auto; break-after:auto; }
+  }
+  @media (max-width:760px) {
+    .history-panel { width:calc(100% - 20px); }
+    .viewer { padding:5px; }
+    .slide-stage { justify-content:flex-start; }
+  }
+  @page { size:A4 portrait; margin:0; }
+  @media print {
+    body { background:white; }
+    .toolbar, .history-panel, .viewer { display:none !important; }
+    .sheet { margin:0; box-shadow:none; width:210mm; min-height:297mm; padding:30.8mm 5.2mm 18mm; }
+    input, textarea { background:transparent !important; box-shadow:none !important; }
+    input::placeholder, textarea::placeholder { color:transparent !important; }
+    .comments textarea { resize:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  @media (max-width:760px) {
+    .sheet { transform-origin:top left; margin:10px; }
+    .toolbar { position:relative; flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span id="connectionStatus" style="color:#fff;font-weight:700;align-self:center">Database: Not connected</span>
+  <button class="primary" id="saveButton" onclick="saveForm()">Save Form</button>
+  <button id="cancelEditButton" onclick="cancelEdit()" style="display:none">Cancel Edit</button>
+  <button onclick="window.print()">Print / Save as PDF</button>
+  <button onclick="clearForm()">New / Clear Form</button>
+</div>
+<section id="loginPanel" style="max-width:520px;margin:12px auto;padding:14px;background:#fff;border:1px solid #bbb;border-radius:6px;display:none">
+  <strong>Online Database Login</strong>
+  <p style="font-size:13px;color:#555;margin:6px 0 10px">আপনার Supabase account দিয়ে লগইন করুন।</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="loginEmail" type="email" placeholder="Email address" style="border:1px solid #aaa;padding:9px;flex:1;min-width:180px">
+    <input id="loginPassword" type="password" placeholder="Password" style="border:1px solid #aaa;padding:9px;flex:1;min-width:150px">
+    <button onclick="login()" style="padding:9px 16px">Login</button>
+    <button onclick="logout()" style="padding:9px 16px">Logout</button>
+  </div>
+  <div id="loginMessage" style="font-size:12px;color:#a00;margin-top:8px"></div>
+</section>
+<section class="history-panel">
+  <div class="history-heading"><strong>Saved Forms by Date</strong><span id="storageNote">Saved in this browser</span></div>
+  <div id="dateButtons" class="date-buttons"><span class="empty-history">No saved forms yet.</span></div>
+</section>
+
+<main class="sheet" id="entryForm">
+  <section class="header">
+    <div class="cell"><label>Name:</label><input aria-label="Name" placeholder="Enter name"></div>
+    <div class="cell"><label>ID:</label><input aria-label="ID" placeholder="Enter ID"></div>
+    <div class="cell"><label>Age:</label><input aria-label="Age" placeholder="Age"></div>
+    <div class="cell"><label>Sex:</label><input aria-label="Sex" placeholder="Sex"></div>
+    <div class="cell"><label>Ref:</label><input aria-label="Ref" placeholder="Reference"></div>
+  </section>
+
+  <section class="main">
+    <div class="left">
+      <div class="ar-block">
+        <div class="ar-row"><strong>AR:</strong><input aria-label="AR Right" placeholder="Right"><input aria-label="AR Left" placeholder="Left"></div>
+        <div class="ar-row"><strong>With Glass:</strong><input aria-label="With Glass Right"><input aria-label="With Glass Left"></div>
+        <div class="ar-row"><strong>With PH:</strong><input aria-label="With PH Right"><input aria-label="With PH Left"></div>
+        <div class="ar-spacer"></div>
+        <div class="ar-row"><strong>AR:</strong><input aria-label="Second AR Right"><input aria-label="Second AR Left"></div>
+        <div class="ar-row"><strong>With Glass:</strong><input aria-label="Second With Glass Right"><input aria-label="Second With Glass Left"></div>
+        <div class="ar-row"><strong>With PH:</strong><input aria-label="Second With PH Right"><input aria-label="Second With PH Left"></div>
+      </div>
+
+      <div class="exam-title"><span>O/D:</span><span>O/S:</span></div>
+      <div class="exam-grid">
+        <span></span><span class="left-col">Lid</span><span></span><span class="right-col"><input aria-label="Lid finding"></span>
+        <span></span><span class="left-col">Coni</span><span></span><span class="right-col"><input aria-label="Coni finding"></span>
+        <span></span><span class="left-col">Cor</span><span></span><span class="right-col"><input aria-label="Cor finding"></span>
+        <span></span><span class="left-col">A/C</span><span></span><span class="right-col"><input aria-label="A/C finding"></span>
+        <span></span><span class="left-col">Pup</span><span></span><span class="right-col"><input aria-label="Pup finding"></span>
+        <span></span><span class="left-col">Lens</span><span></span><span class="right-col"><input aria-label="Lens finding"></span>
+        <span></span><span class="left-col">Fun</span><span></span><span class="right-col"><input aria-label="Fun finding"></span>
+      </div>
+
+      <div class="bp">
+        <div class="bp-line">1. B.P: <input aria-label="Blood pressure"></div>
+        <div class="bp-line">2. IOP <input aria-label="IOP"></div>
+      </div>
+      <div class="od-os"><span>O/D: <input aria-label="O D value"></span><span>O/S: <input aria-label="O S value"></span></div>
+      <div class="under-table"></div>
+      <div class="spt">
+        <span>3. SPT</span>
+        <div class="spt-inputs"><input aria-label="SPT Right" placeholder="R"><input aria-label="SPT Left" placeholder="L"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="comments">
+        <textarea aria-label="Comments" placeholder="Comments:" ></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="tables">
+    <div class="eye-table">
+      <div class="eye-title">Right Eye</div>
+      <div class="columns"><div>Sph.</div><div>Cyl</div><div>Axix</div><div>Corrected<br> Aculity</div></div>
+      <div class="values">
+        <input aria-label="Right eye Sph"><input aria-label="Right eye Cyl"><input aria-label="Right eye Axis"><input aria-label="Right eye corrected acuity">
+      </div>
+      <div class="near"><span>Near Add:</span><input aria-label="Right eye near add"></div>
+    </div>
+    <div class="eye-table">
+      <div class="eye-title">Left Eye</div>
+      <div class="columns"><div>Sph.</div><div>Cyl</div><div>Axix</div><div>Corrected<br> Aculity</div></div>
+      <div class="values">
+        <input aria-label="Left eye Sph"><input aria-label="Left eye Cyl"><input aria-label="Left eye Axis"><input aria-label="Left eye corrected acuity">
+      </div>
+      <div class="near"><span>Near Add:</span><input aria-label="Left eye near add"></div>
+    </div>
+  </section>
+</main>
+<div id="viewer" class="viewer" aria-hidden="true">
+  <div class="viewer-box">
+    <div class="viewer-top"><strong id="viewerDate">Saved forms</strong><button onclick="closeViewer()" aria-label="Close">✕</button></div>
+    <div class="slide-nav"><button onclick="moveSlide(-1)">← Previous</button><button onclick="moveSlide(1)">Next →</button></div>
+    <div class="viewer-actions">
+      <button onclick="editCurrentSaved()">Edit This Form</button>
+      <button onclick="printCurrentSaved()">Print / PDF This Form</button>
+      <button class="primary" onclick="printAllSaved()">Save All Forms of This Date in One PDF</button>
+      <button class="danger" onclick="deleteCurrentSaved()">Delete This Form</button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:#555;margin:0 0 8px">“Save All Forms…” চাপলে ওই তারিখের প্রতিটি রিপোর্ট আলাদা A4 পেজে একটি PDF ফাইলে যুক্ত হবে। Print dialog-এ Destination: Save as PDF নির্বাচন করুন।</div>
+    <div class="slide-status" id="slideStatus"></div>
+    <div class="slide-stage" id="slideStage"></div>
+    <div class="slide-nav"><button onclick="moveSlide(-1)">← Previous</button><button onclick="moveSlide(1)">Next →</button></div>
+  </div>
+</div>
+<div id="printArea"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 1) Supabase project settings: replace these two placeholders from Project Settings > API.
+const SUPABASE_URL = "https://sheirklfrnwnwvsztadv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_CvpeveGkwyrYKBgwG3DuwA_BdpZjLc2";
+const TABLE_NAME = "eye_test_reports";
+let supabaseClient = null;
+let currentUser = null;
+const STORAGE_KEY = 'eyeTestReportSavedForms_v2';
+let activeDate = '';
+let activeIndex = 0;
+let activeRecords = [];
+let editingRecordId = null;
+let editingRecordDate = null;
+const form = document.getElementById('entryForm');
+
+function localDateKey(date = new Date()) {
+  const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,'0'), d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+function isConfigured() {
+  return SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PASTE_') &&
+    SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('PASTE_');
+}
+function setStatus(message, good=false) {
+  const el=document.getElementById('connectionStatus'); el.textContent=message;
+  el.style.color=good?'#9cffad':'#fff';
+}
+function showLogin(message='') {
+  document.getElementById('loginPanel').style.display='block';
+  document.getElementById('loginMessage').textContent=message;
+}
+async function initDatabase() {
+  if (!isConfigured() || !window.supabase) {
+    setStatus('Database: Setup required');
+    showLogin('প্রথমে HTML ফাইলে Supabase URL এবং Anon Key বসাতে হবে।');
+    document.getElementById('storageNote').textContent='Online database setup required';
+    return;
+  }
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error){setStatus('Database: Connection error');showLogin(error.message);return;}
+  currentUser=session?.user||null;
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    currentUser=session?.user||null;
+    setStatus(currentUser?'Database: Connected · '+currentUser.email:'Database: Please login',!!currentUser);
+    document.getElementById('storageNote').textContent=currentUser?'Online database · '+currentUser.email:'Login required';
+    if(currentUser){document.getElementById('loginPanel').style.display='none';renderDateButtons();}
+    else {showLogin();document.getElementById('dateButtons').innerHTML='<span class="empty-history">Please login to view reports.</span>';}
+  });
+  if(currentUser){setStatus('Database: Connected · '+currentUser.email,true);document.getElementById('loginPanel').style.display='none';document.getElementById('storageNote').textContent='Online database · '+currentUser.email;await renderDateButtons();}
+  else {setStatus('Database: Please login');showLogin();document.getElementById('dateButtons').innerHTML='<span class="empty-history">Please login to view reports.</span>';}
+}
+async function login(){
+  if(!supabaseClient){showLogin('Supabase configuration is missing.');return;}
+  const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
+  if(!email||!password){showLogin('Email এবং password দিন।');return;}
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)showLogin('Login failed: '+error.message);
+}
+async function logout(){if(supabaseClient)await supabaseClient.auth.signOut();}
+async function getAllReports(){
+  if(!currentUser)return [];
+  const {data,error}=await supabaseClient.from(TABLE_NAME).select('*').order('report_date',{ascending:false}).order('created_at',{ascending:false});
+  if(error){alert('Database থেকে রিপোর্ট আনা যায়নি: '+error.message);return [];}
+  return data||[];
+}
+function groupReports(rows){
+  const grouped={};
+  rows.forEach(r=>{const d=r.report_date; if(!grouped[d])grouped[d]=[];grouped[d].push({id:r.id,values:r.form_data||[],savedAt:r.saved_at?new Date(r.saved_at).toLocaleTimeString():''});});
+  return grouped;
+}
+async function saveForm(){
+  if(!currentUser){alert('রিপোর্ট সংরক্ষণ করতে আগে লগইন করুন।');showLogin();return;}
+  if(!hasAnyData()){alert('Please enter information before saving.');return;}
+  const payload={owner_id:currentUser.id,report_date:editingRecordDate||localDateKey(),form_data:collectForm(),updated_at:new Date().toISOString()};
+  let result;
+  if(editingRecordId){result=await supabaseClient.from(TABLE_NAME).update(payload).eq('id',editingRecordId).select();}
+  else {payload.saved_at=new Date().toISOString();result=await supabaseClient.from(TABLE_NAME).insert(payload).select();}
+  if(result.error){alert('রিপোর্ট সংরক্ষণ হয়নি: '+result.error.message);return;}
+  alert(editingRecordId?'Changes saved successfully.':'Report saved to online database.');
+  cancelEdit(false);form.querySelectorAll('input, textarea').forEach(el=>el.value='');
+  await renderDateButtons();window.scrollTo({top:0,behavior:'smooth'});
+}
+function hasAnyData(){return collectForm().some(v=>v.trim()!=='');}
+function collectForm(root=form){return Array.from(root.querySelectorAll('input, textarea')).map(el=>el.value||'');}
+function fillForm(root,values){root.querySelectorAll('input, textarea').forEach((el,i)=>{const value=values[i]==null?'':String(values[i]);el.value=value;if(el.tagName==='INPUT')el.setAttribute('value',value);else{el.textContent=value;el.value=value;}});}
+async function renderDateButtons(){
+  const wrap=document.getElementById('dateButtons');
+  if(!currentUser){wrap.innerHTML='<span class="empty-history">Please login to view reports.</span>';return;}
+  const rows=await getAllReports(),store=groupReports(rows),dates=Object.keys(store).sort().reverse();wrap.innerHTML='';
+  if(!dates.length){wrap.innerHTML='<span class="empty-history">No saved forms yet.</span>';return;}
+  dates.forEach(date=>{const b=document.createElement('button');b.className='date-button';const [y,m,d]=date.split('-');b.textContent=`${d}/${m}/${y} · ${store[date].length} form${store[date].length===1?'':'s'}`;b.onclick=()=>openDate(date);wrap.appendChild(b);});
+}
+async function openDate(date){
+  if(!currentUser)return;
+  const {data,error}=await supabaseClient.from(TABLE_NAME).select('*').eq('report_date',date).order('created_at',{ascending:true});
+  if(error){alert('রিপোর্ট খোলা যায়নি: '+error.message);return;}
+  activeDate=date;activeRecords=(data||[]).map(r=>({id:r.id,values:r.form_data||[],savedAt:r.saved_at?new Date(r.saved_at).toLocaleTimeString():''}));activeIndex=0;
+  if(!activeRecords.length)return;
+  document.getElementById('viewerDate').textContent=`Saved forms — ${date}`;document.getElementById('viewer').classList.add('open');document.getElementById('viewer').setAttribute('aria-hidden','false');renderSlide();
+}
+function editCurrentSaved(){const record=activeRecords[activeIndex];if(!record)return;editingRecordId=record.id;editingRecordDate=activeDate;fillForm(form,record.values);document.getElementById('saveButton').textContent='Update Form';document.getElementById('cancelEditButton').style.display='inline-block';closeViewer();window.scrollTo({top:0,behavior:'smooth'});}
+function cancelEdit(clear=true){editingRecordId=null;editingRecordDate=null;document.getElementById('saveButton').textContent='Save Form';document.getElementById('cancelEditButton').style.display='none';if(clear)form.querySelectorAll('input, textarea').forEach(el=>el.value='');}
+function makeSnapshot(values){const clone=form.cloneNode(true);clone.removeAttribute('id');fillForm(clone,values);clone.querySelectorAll('input, textarea').forEach(el=>{const printed=document.createElement('span');printed.className='print-value';printed.textContent=el.value||'';printed.setAttribute('aria-label',el.getAttribute('aria-label')||'');if(el.tagName==='TEXTAREA')printed.classList.add('print-textarea');el.replaceWith(printed);});return clone;}
+function renderSlide(){const stage=document.getElementById('slideStage');stage.innerHTML='';const record=activeRecords[activeIndex];if(!record)return;stage.appendChild(makeSnapshot(record.values));document.getElementById('slideStatus').textContent=`Form ${activeIndex+1} of ${activeRecords.length}${record.savedAt?' · Saved at '+record.savedAt:''}`;document.querySelectorAll('.slide-nav').forEach(nav=>{nav.querySelectorAll('button')[0].disabled=activeIndex===0;nav.querySelectorAll('button')[1].disabled=activeIndex===activeRecords.length-1;});}
+function moveSlide(step){activeIndex=Math.max(0,Math.min(activeRecords.length-1,activeIndex+step));renderSlide();}
+function closeViewer(){document.getElementById('viewer').classList.remove('open');document.getElementById('viewer').setAttribute('aria-hidden','true');}
+function printSnapshots(records){const area=document.getElementById('printArea');area.innerHTML='';records.forEach(r=>area.appendChild(makeSnapshot(r.values)));document.body.classList.add('printing-saved');window.print();}
+function printCurrentSaved(){if(activeRecords[activeIndex])printSnapshots([activeRecords[activeIndex]]);}
+function printAllSaved(){if(activeRecords.length)printSnapshots(activeRecords);}
+async function deleteCurrentSaved(){if(!activeRecords[activeIndex]||!confirm('Delete this saved form permanently?'))return;const id=activeRecords[activeIndex].id;const {error}=await supabaseClient.from(TABLE_NAME).delete().eq('id',id);if(error){alert('Delete failed: '+error.message);return;}activeRecords.splice(activeIndex,1);await renderDateButtons();if(!activeRecords.length)closeViewer();else{activeIndex=Math.min(activeIndex,activeRecords.length-1);renderSlide();}}
+function clearForm(){if(!confirm('Clear the current form and start a new one?'))return;cancelEdit(true);}
+window.addEventListener('afterprint', () => { document.body.classList.remove('printing-saved'); document.getElementById('printArea').innerHTML=''; });
+initDatabase();
+</script>
+</body>
+</html>
